@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANS · KYUMINFRAME*</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --u: calc(100vw / 1920);
+    --pad: calc(60 * var(--u));
+    --latin: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --kr: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    --ease: cubic-bezier(.2,.7,.1,1);
+    --bg: #fff;
+    --fg: #000;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--fg);font-family:var(--kr);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .it{font-family:var(--latin);font-style:italic;font-weight:300;letter-spacing:-.02em}
+
+  /* cursor */
+  @media (hover:hover) and (pointer:fine){
+    body, a, button{cursor:none}
+    .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;border-radius:50%;will-change:transform}
+    .cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff;mix-blend-mode:difference}
+    .cursor-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid #fff;mix-blend-mode:difference;
+      transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease)}
+    .cursor-ring.is-link{width:64px;height:64px;margin:-32px 0 0 -32px}
+    .cursor-ring.is-pic{width:22px;height:22px;margin:-11px 0 0 -11px}
+    body.cursor-hidden .cursor-dot, body.cursor-hidden .cursor-ring{opacity:0}
+  }
+  @media not all and (hover:hover){ .cursor-dot,.cursor-ring{display:none} }
+
+  /* progress + header */
+  .progress{position:fixed;top:0;left:0;height:2px;width:100%;background:#000;transform-origin:left;transform:scaleX(0);z-index:60;mix-blend-mode:difference;filter:invert(1)}
+  header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(72 * var(--u)) calc(90 * var(--u)) calc(30 * var(--u));mix-blend-mode:difference;color:#fff;transition:transform .5s var(--ease)}
+  header.hide{transform:translateY(-110%)}
+  .logo{display:block;line-height:0}
+  .logo-svg{display:block;min-width:100px;min-height:9px}
+  header nav{display:flex;gap:calc(60 * var(--u));font-size:max(12px, calc(17 * var(--u)))}
+  header nav a{position:relative;padding:4px 0}
+  header nav a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+  header nav a:hover::after{transform:scaleX(1);transform-origin:left}
+
+  /* board */
+  .board{display:block;width:100%;height:auto;overflow:visible}
+
+
+
+  /* page transition */
+  .wipe{position:fixed;inset:0;background:#000;z-index:300;transform:scaleY(1);transform-origin:top;transition:transform .9s var(--ease);pointer-events:none}
+  body.loaded .wipe{transform:scaleY(0)}
+  body.leaving .wipe{transform:scaleY(1);transform-origin:bottom;transition-duration:.6s}
+
+  @media (max-width:820px){
+    header{padding:18px 20px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important}
+      }
+</style>
+<style>
+  html,body{height:100%;overflow:hidden}
+  header{background:#fff;mix-blend-mode:normal;color:#000;height:max(64px, calc(120 * var(--u)));padding:0 calc(90 * var(--u))!important;transform:none!important}
+  .progress{display:none}
+  iframe.full{position:fixed;left:0;right:0;bottom:0;top:max(64px, calc(120 * var(--u)));width:100%;height:calc(100% - max(64px, calc(120 * var(--u))));border:0;display:block;background:#1e1e1e}
+  @media (max-width:820px){ header{padding:0 20px!important} }
+</style></head>
+<body>
+<div class="wipe"></div>
+<div class="progress" id="progress"></div>
+<div class="cursor-ring"></div>
+<div class="cursor-dot"></div>
+
+<header id="hd">
+  <a href="https://kyumin-design.github.io/" class="logo" data-nav><svg class="logo-svg" viewBox="91.19 71.72 202.58 19.71" style="width:calc(202.58 * var(--u));height:calc(19.71 * var(--u))" aria-label="KYUMINFRAME*"><path d="M95.266 71.722H97.831L95.806 81.226L95.86 81.28L106.768 71.722H110.197L100.909 79.66L107.092 91H104.257L98.992 81.226L95.131 84.493L93.754 91H91.189L95.266 71.722ZM115.597 83.251L110.521 71.722H113.248L117.19 81.064L124.507 71.722H127.477L118.135 83.251L116.461 91H113.95L115.597 83.251ZM142.228 83.278C142.066 84.034 141.904 84.745 141.742 85.411C141.58 86.077 141.418 86.599 141.256 86.977C140.932 87.769 140.509 88.453 139.987 89.029C139.483 89.587 138.898 90.046 138.232 90.406C137.584 90.766 136.873 91.027 136.099 91.189C135.343 91.351 134.56 91.432 133.75 91.432C130.888 91.432 128.863 90.721 127.675 89.299C126.505 87.859 126.199 85.78 126.757 83.062L129.16 71.722H131.725L129.187 83.71C128.755 85.6 128.935 87.004 129.727 87.922C130.519 88.84 131.86 89.299 133.75 89.299C134.812 89.299 135.676 89.155 136.342 88.867C137.008 88.579 137.548 88.174 137.962 87.652C138.394 87.112 138.727 86.473 138.961 85.735C139.213 84.997 139.438 84.178 139.636 83.278L142.066 71.722H144.631L142.228 83.278ZM148.429 71.722H151.993L154.558 88.3H154.612L164.143 71.722H167.707L163.63 91H161.173L165.115 74.125H165.061L155.233 91H152.776L150.265 74.125H150.211L146.836 91H144.379L148.429 71.722ZM171.652 71.722H174.217L170.167 91H167.602L171.652 71.722ZM178.396 71.722H181.15L188.035 87.679H188.089L191.302 71.722H193.786L189.709 91H186.955L180.124 75.151H180.07L176.803 91H174.319L178.396 71.722ZM197.558 71.722H210.248L209.789 73.882H199.664L198.395 80.011H207.305L206.846 82.171H197.936L196.1 91H193.535L197.558 71.722ZM212.846 71.722H220.271C221.081 71.722 221.864 71.803 222.62 71.965C223.394 72.109 224.078 72.37 224.672 72.748C225.266 73.126 225.734 73.63 226.076 74.26C226.436 74.89 226.616 75.682 226.616 76.636C226.616 77.284 226.508 77.905 226.292 78.499C226.076 79.075 225.779 79.597 225.401 80.065C225.023 80.533 224.564 80.92 224.024 81.226C223.502 81.532 222.917 81.73 222.269 81.82V81.874C222.683 82 223.025 82.198 223.295 82.468C223.583 82.738 223.799 83.062 223.943 83.44C224.105 83.8 224.204 84.205 224.24 84.655C224.294 85.105 224.294 85.573 224.24 86.059C224.204 86.491 224.15 86.923 224.078 87.355C224.006 87.769 223.952 88.192 223.916 88.624C223.88 89.038 223.88 89.443 223.916 89.839C223.952 90.235 224.069 90.622 224.267 91H221.594C221.468 90.64 221.396 90.109 221.378 89.407C221.36 88.705 221.45 87.859 221.648 86.869C221.792 86.005 221.828 85.312 221.756 84.79C221.702 84.25 221.576 83.836 221.378 83.548C221.18 83.26 220.937 83.062 220.649 82.954C220.361 82.846 220.073 82.783 219.785 82.765H218.759H213.062L211.334 91H208.769L212.846 71.722ZM213.521 80.605H219.299C220.307 80.605 221.117 80.47 221.729 80.2C222.359 79.93 222.845 79.606 223.187 79.228C223.529 78.832 223.754 78.418 223.862 77.986C223.988 77.536 224.051 77.14 224.051 76.798C224.051 76.204 223.943 75.718 223.727 75.34C223.511 74.962 223.223 74.665 222.863 74.449C222.521 74.233 222.125 74.089 221.675 74.017C221.225 73.927 220.757 73.882 220.271 73.882H214.952L213.521 80.605ZM236.918 71.722H239.726L243.209 91H240.563L239.672 85.195H231.545L228.17 91H225.335L236.918 71.722ZM232.706 83.035H239.348L237.917 73.99H237.863L232.706 83.035ZM248.771 71.722H252.335L254.9 88.3H254.954L264.485 71.722H268.049L263.972 91H261.515L265.457 74.125H265.403L255.575 91H253.118L250.607 74.125H250.553L247.178 91H244.721L248.771 71.722ZM272.021 71.722H285.305L284.873 73.882H274.154L272.858 80.011H282.848L282.416 82.171H272.399L270.995 88.84H281.849L281.363 91H267.944L272.021 71.722ZM290.66 74.773L293.63 74.476L293.765 75.772L290.876 76.15L292.199 78.85L290.876 79.471L289.607 76.69L287.501 79.039L286.502 78.04L288.581 75.772L286.016 74.476L286.691 73.234L289.283 74.557L289.877 71.722H291.335L290.66 74.773Z" fill="currentColor"/></svg></a>
+  <nav class="it">
+    <a href="https://kyumin-design.github.io/#project" data-nav>← PROJECT</a>
+  </nav>
+</header>
+
+<main>
+<iframe class="full" src="https://embed.figma.com/design/I5fqmrolGXj3dc64oTJarl/%EA%B3%BC%EC%A0%9C?node-id=2450-3082&amp;embed-host=share" title="VANS" allowfullscreen></iframe>
+</main>
+
+
+<script>
+(() => {
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => setTimeout(() => document.body.classList.add('loaded'), 60));
+  addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('leaving'); });
+
+  /* cursor */
+  const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
+  let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+  addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px,${my}px)`;
+    document.body.classList.remove('cursor-hidden');
+  });
+  document.addEventListener('mouseleave', () => document.body.classList.add('cursor-hidden'));
+  (function loop(){
+    rx += (mx - rx) * .16; ry += (my - ry) * .16;
+    ring.style.transform = `translate(${rx}px,${ry}px)`;
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('is-link'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('is-link'));
+  });
+  document.querySelectorAll('.board .pic, .board .tile').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('is-pic'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('is-pic'));
+  });
+  addEventListener('mousedown', () => ring.style.scale = '.8');
+  addEventListener('mouseup', () => ring.style.scale = '1');
+
+
+  /* scroll: header, progress */
+  const hd = document.getElementById('hd'), bar = document.getElementById('progress');
+  let lastY = scrollY;
+  function onScroll(){
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    hd.classList.toggle('hide', y > lastY && y > 200); lastY = y;
+    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* page leave transition */
+  document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    document.body.classList.add('leaving');
+    setTimeout(() => location.href = a.getAttribute('href'), 550);
+  }));
+})();
+</script>
+<script>
+  const f = document.querySelector('iframe.full');
+  f.addEventListener('mouseenter', () => document.body.classList.add('cursor-hidden'));
+  f.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hidden'));
+</script></body>
+</html>
