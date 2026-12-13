@@ -37,12 +37,16 @@
 
   .wipe{position:fixed;inset:0;background:#000;z-index:300;transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--ease);pointer-events:none}
   body.leaving .wipe{transform:scaleY(1)}
-  /* clicked project: its picture eases in a touch, then a black panel grows out of the card to fill the screen */
-  .board .cimg{transform-box:fill-box;transform-origin:center;transition:transform .9s var(--ease)}
-  .board .card-img.press .cimg{transform:scale(1.07)}
-  .zoom{position:fixed;inset:0;z-index:300;background:#000;pointer-events:none;opacity:0;
-    transition:clip-path .7s cubic-bezier(.7,0,.2,1), opacity .2s ease}
-  .zoom.go{opacity:1}
+  /* clicked project: the thumbnail itself lifts out of the card and grows to fill the screen */
+  .board .card-img{transition:opacity .2s ease}
+  .board .card-img.press{opacity:0}
+  .page{transition:opacity .5s ease}
+  body.opening .page{opacity:.25}
+  .zoom{position:fixed;z-index:300;pointer-events:none;background:#000 center/cover no-repeat;overflow:hidden;border-radius:0;
+    transition:left .85s cubic-bezier(.7,0,.15,1),top .85s cubic-bezier(.7,0,.15,1),width .85s cubic-bezier(.7,0,.15,1),height .85s cubic-bezier(.7,0,.15,1);display:none}
+  .zoom::after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s ease .55s}
+  .zoom.go::after{opacity:.35}
+  .zoom.show{display:block}
 
   @media (prefers-reduced-motion: reduce){ *{transition:none!important} }
 </style>
@@ -240,7 +244,7 @@
   <a class="hit" href="mailto:ejik0318@naver.com" aria-label="ejik0318@naver.com" style="left:65.9333%;top:90.4470%;width:9.6339%;height:0.4208%"></a>
   <a class="hit" href="https://www.behance.net/0c628505" aria-label="BEHANCE" target="_blank" rel="noopener" style="left:12.2229%;top:79.3030%;width:5.0791%;height:0.3827%"></a>
   <a class="hit" href="https://www.instagram.com/myn._archive?cnvx=ZW4zNzlleGFqcWFl&amp;utm_source=qr" aria-label="INSTAGRAM" target="_blank" rel="noopener" style="left:18.3167%;top:79.3030%;width:6.0328%;height:0.3831%"></a>
-  <a class="hit" href="https://drive.google.com/drive/my-drive?hl=ko" aria-label="자기 소개서 및 이력서" target="_blank" rel="noopener" style="left:12.1719%;top:80.1076%;width:9.9606%;height:0.4343%"></a>
+  <a class="hit" href="https://drive.google.com/file/d/1lVft8CAWKkBHDfk4Za2TzvEJuoDMAaT9/view?usp=sharing" aria-label="자기 소개서 및 이력서" target="_blank" rel="noopener" style="left:12.1719%;top:80.1076%;width:9.9606%;height:0.4343%"></a>
   <a class="hit" href="tel:01065200153" aria-label="010. 6520. 0153" style="left:27.3860%;top:98.0610%;width:6.4404%;height:0.3407%"></a>
   <a class="hit" href="mailto:ejik0318@naver.com" aria-label="ejik0318@naver.com" style="left:42.9517%;top:98.0581%;width:8.1013%;height:0.3873%"></a>
   <a class="hit" href="#top" aria-label="Scroll Back To Top" id="totop" style="left:88.3734%;top:98.1331%;width:7.2484%;height:0.3844%"></a>
@@ -271,25 +275,34 @@
   });
 
 
-  /* project pages: the card reacts, a black panel opens from it, then go */
+  /* project pages: the clicked thumbnail grows to full screen, then the project opens */
   const zoom = document.querySelector('.zoom');
+  const thumbOf = g => {   /* the picture shown in the card (it lives in the SVG pattern) */
+    const r = g.querySelector('.cimg'), id = (r.getAttribute('fill') || '').match(/#([^)]+)/);
+    const pat = id && document.getElementById(id[1]), use = pat && pat.querySelector('use');
+    const img = use && document.getElementById((use.getAttribute('xlink:href') || use.getAttribute('href') || '').slice(1));
+    return img ? (img.getAttribute('xlink:href') || img.getAttribute('href')) : '';
+  };
   document.querySelectorAll('[data-page]').forEach(a => a.addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
+    const go = () => location.href = a.getAttribute('href');
     const g = document.getElementById('cimg' + a.dataset.i);
-    if (!g || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.body.classList.add('leaving'); setTimeout(() => location.href = a.getAttribute('href'), 550); return;
-    }
-    const r = g.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-    g.classList.add('press');
+    if (!g || matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('leaving'); setTimeout(go, 550); return; }
+    const r = g.getBoundingClientRect();
     zoom.style.transition = 'none';
-    zoom.style.clipPath = `inset(${r.top}px ${W - r.right}px ${H - r.bottom}px ${r.left}px)`;
+    Object.assign(zoom.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', backgroundImage: `url("${thumbOf(g)}")`});
+    zoom.classList.add('show'); zoom.classList.remove('go');
     zoom.getBoundingClientRect();
     zoom.style.transition = '';
-    setTimeout(() => { zoom.classList.add('go'); zoom.style.clipPath = 'inset(0px 0px 0px 0px)'; }, 260);
-    setTimeout(() => location.href = a.getAttribute('href'), 1050);
+    g.classList.add('press'); document.body.classList.add('opening');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      zoom.classList.add('go');
+      Object.assign(zoom.style, {left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px'});
+    }));
+    setTimeout(go, 1100);
   }));
-  addEventListener('pageshow', e => { if (e.persisted) { document.body.classList.remove('leaving'); zoom.classList.remove('go'); zoom.style.clipPath = ''; document.querySelectorAll('.card-img.press').forEach(g => g.classList.remove('press')); } });
+  addEventListener('pageshow', e => { if (e.persisted) { document.body.classList.remove('leaving', 'opening'); zoom.classList.remove('go', 'show'); document.querySelectorAll('.card-img.press').forEach(g => g.classList.remove('press')); } });
 
   document.getElementById('totop').addEventListener('click', e => { e.preventDefault(); scrollTo({top:0, behavior:'smooth'}); });
 })();
